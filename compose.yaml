@@ -9,7 +9,7 @@
 # The image tag is bumped by the release workflow (.github/workflows/release.yml).
 services:
   ha-screens:
-    image: ghcr.io/bumstaerk/ha-screens:0.3.0
+    image: ghcr.io/bumstaerk/ha-screens:0.4.0
     container_name: ha-screens
     restart: unless-stopped
     environment:
