@@ -5,6 +5,7 @@ import {
   subscribeEntities,
   type Connection,
   type HassEntities,
+  type HassServiceTarget,
   type HassUser,
 } from "home-assistant-js-websocket";
 import { loadRegistry, type Registry } from "./registry";
@@ -16,7 +17,8 @@ export interface Hass {
   entities: HassEntities;
   registry: Registry;
   user: HassUser;
-  callService: (domain: string, service: string, data?: object, entityId?: string) => Promise<unknown>;
+  /** target: an entity_id, or a target object such as { area_id: "kitchen" }. */
+  callService: (domain: string, service: string, data?: object, target?: string | HassServiceTarget) => Promise<unknown>;
   /** The ha-screens API (saved screens), logged in with the same HA token. */
   api: Api;
 }
@@ -30,12 +32,12 @@ export function useHass(): Hass {
 }
 
 /** Works the same with a connection we opened ourselves or the one HA hands a panel. */
-export function HassProvider({ conn, children }: { conn: Connection; children: ReactNode }) {
+export function HassProvider({ conn, api: apiOverride, children }: { conn: Connection; api?: Api; children: ReactNode }) {
   const [entities, setEntities] = useState<HassEntities | null>(null);
   const [registry, setRegistry] = useState<Registry | null>(null);
   const [user, setUser] = useState<HassUser | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const api = useMemo(() => createApi(conn), [conn]);
+  const api = useMemo(() => apiOverride ?? createApi(conn), [conn, apiOverride]);
 
   useEffect(() => subscribeEntities(conn, setEntities), [conn]);
 
@@ -63,8 +65,8 @@ export function HassProvider({ conn, children }: { conn: Connection; children: R
     registry,
     user,
     api,
-    callService: (domain, service, data, entityId) =>
-      callService(conn, domain, service, data, entityId ? { entity_id: entityId } : undefined),
+    callService: (domain, service, data, target) =>
+      callService(conn, domain, service, data, typeof target === "string" ? { entity_id: target } : target),
   };
   return <HassContext.Provider value={hass}>{children}</HassContext.Provider>;
 }

@@ -11,7 +11,11 @@ Custom screens for [Home Assistant](https://www.home-assistant.io/), built in Re
 | `/` | Every room (HA area): lights on, temperature |
 | `/rooms/:areaId` | A room's controls (tap to toggle), sensors and everything else |
 | `/entities/:entityId` | One entity: state, on/off, and its last 24 hours |
-| `/screens` | Saved screens: create, list, delete (the builder comes next) |
+| `/screens` | Saved screens: create, list, delete. Each saved screen also gets a tab in the top bar |
+| `/screens/:slug` | A screen: its cards on a 12-column grid (stacked on phones) |
+| `/screens/:slug/edit` | The builder: add cards from the list, drag and resize them on the grid, set each one up on the right, then save |
+
+Cards so far: **Clock**, **Heading**, **Room** (temperature and lights; a tap switches the room's lights), **Entity** (toggles lights and switches, shows sensor values), **Scene** (runs a scene or script) and **History** (a sensor over time). Rooms, entities and scenes can be drawn **Outline**, **Tinted** or **Solid**.
 
 An entity belongs to a room if it, or its device, is assigned to that area in HA. Entities HA keeps off dashboards (config, diagnostic, hidden, disabled) are left out.
 
@@ -40,6 +44,8 @@ pnpm dev                     # app on http://localhost:5173, API on :8787
 
 `pnpm dev` runs Vite and the API server side by side; Vite passes `/api` on to the server. Screens are saved in `data/dev.db` (gitignored).
 
+**Demo mode:** with `pnpm dev` running, open <http://localhost:5173/demo/>. It's the app with a pretend Home Assistant (four rooms, lights, sensors, scenes) and screens kept in the browser's `localStorage`. No HA, API or login needed: handy for working on cards and the builder. It's only in development; builds leave it out.
+
 The first time, you're sent to HA's login page and back. Tokens stay in the browser's `localStorage`. **Log out** forgets them, and HA lists the login under your profile > **Security** as `http://localhost:5173/`.
 
 ### Code
@@ -48,15 +54,18 @@ The first time, you're sent to HA's login page and back. Tokens stay in the brow
 |---|---|
 | `src/App.tsx` | Routes (react-router) |
 | `src/routes/` | One component per page, plus the layout |
-| `src/components/` | Cards: `EntityTile`, `HistoryChart` |
+| `src/cards/` | Card types for screens. Each has a name, default size, settings (`fields`) and a component; `registry.ts` lists them. Add a card there |
+| `src/routes/ScreenEditor.tsx` | The builder ([react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)) |
+| `src/components/` | `ScreenGrid` (draws a saved screen), `Inspector` (card settings), `EntityTile`, `HistoryChart` |
+| `src/demo/` | Demo mode: a pretend HA connection and a `localStorage` API (`demo.html`) |
 | `src/ha/HassProvider.tsx` | `useHass()`: `entities` (every state, live), `registry` (rooms), `user`, `callService()`, and the raw `conn` |
 | `src/ha/history.ts` | `useHistory(entityId, hours)` |
 | `src/ha/registry.ts` | Areas, devices and entities, to work out rooms |
 | `src/ha/connect.ts` | Standalone login |
 | `src/main.tsx` | Standalone entry (`index.html`). Reads HA's address from `/config.js` |
 | `src/panel.tsx` | Panel entry: the custom element HA creates |
-| `src/styles.css` | All styling. Independent of HA's theme |
-| `src/ha/api.ts`, `src/ha/screens.ts` | The API client (sends HA's token) and `useScreens()` |
+| `src/styles.css`, `src/fonts.css` | All styling (IBM Plex). Independent of HA's theme |
+| `src/ha/api.ts`, `src/ha/screens.tsx` | The API client (sends HA's token) and `useScreens()` |
 | `shared/screen.ts` | What a screen is: a grid and the cards on it. zod schemas, used by the API to validate and by the app for types |
 | `server/index.ts` | The server: `/api`, `/config.js`, and the built app |
 | `server/app.ts`, `server/auth.ts` | API routes, and the HA login check |

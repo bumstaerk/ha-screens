@@ -3,7 +3,7 @@ import type { Screen, ScreenInput, ScreenPatch } from "../../shared/screen";
 
 // The API lives where this code was loaded from: the same origin for the
 // standalone app, and the ha-screens server when HA loads the panel.
-const API_BASE = new URL("/api", import.meta.url).href;
+const API_BASE = new URL(/* @vite-ignore */ "/api", import.meta.url).href;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {

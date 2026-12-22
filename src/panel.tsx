@@ -6,8 +6,18 @@ import type { Connection } from "home-assistant-js-websocket";
 import { App } from "./App";
 import { PanelContext } from "./ha/panelContext";
 import css from "./styles.css?inline";
+import fontsCss from "./fonts.css?inline";
 
 const TAG = "ha-screens-panel"; // must match `name:` in panel_custom
+
+/** Fonts go in HA's document: browsers ignore @font-face inside a shadow root. */
+function addFonts() {
+  if (document.getElementById("ha-screens-fonts")) return;
+  const style = document.createElement("style");
+  style.id = "ha-screens-fonts";
+  style.textContent = fontsCss;
+  document.head.append(style);
+}
 
 class HaScreensPanel extends HTMLElement {
   private conn?: Connection;
@@ -34,6 +44,7 @@ class HaScreensPanel extends HTMLElement {
 
   private mount() {
     if (this.root || !this.conn || !this.isConnected) return;
+    addFonts();
     const shadow = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = css;

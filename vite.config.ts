@@ -18,6 +18,11 @@ function devConfig(haUrl: string | undefined): Plugin {
   return {
     name: "ha-screens-dev-config",
     configureServer(server) {
+      // Demo mode (src/demo/): /demo and its routes serve demo.html.
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === "/demo" || req.url?.startsWith("/demo/")) req.url = "/demo.html";
+        next();
+      });
       server.middlewares.use("/config.js", (_req, res) => {
         res.setHeader("Content-Type", "text/javascript");
         res.end(`window.__HA_SCREENS__ = ${JSON.stringify({ haUrl: haUrl ?? null })};\n`);

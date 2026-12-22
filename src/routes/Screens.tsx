@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import { useScreens } from "../ha/screens";
 
-/** Saved screens: create, list and delete. The builder comes next. */
+/** Saved screens: create, list and delete. New screens open in the builder. */
 export function Screens() {
   const { screens, error, create, remove } = useScreens();
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -13,9 +15,8 @@ export function Screens() {
     if (!name.trim()) return setFormError("Give the screen a name.");
     setBusy(true);
     try {
-      await create(name.trim());
-      setName("");
-      setFormError(null);
+      const screen = await create(name.trim());
+      navigate(`/screens/${screen.slug}/edit`);
     } catch (err) {
       setFormError((err as Error).message);
     } finally {
@@ -51,12 +52,17 @@ export function Screens() {
           {screens.map((s) => (
             <li key={s.id}>
               <span className="row-main">
-                <span className="tile-name">{s.name}</span>
+                <Link className="tile-name" to={`/screens/${s.slug}`}>
+                  {s.name}
+                </Link>
                 <span className="muted">
                   <code>/{s.slug}</code> · {s.layout.cards.length} card{s.layout.cards.length === 1 ? "" : "s"} · changed{" "}
                   {new Date(s.updatedAt).toLocaleString()}
                 </span>
               </span>
+              <Link className="button" to={`/screens/${s.slug}/edit`}>
+                Edit
+              </Link>
               <button
                 className="danger"
                 onClick={() => confirm(`Delete "${s.name}"? This can't be undone.`) && remove(s.id)}

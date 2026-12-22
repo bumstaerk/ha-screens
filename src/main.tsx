@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { connectStandalone, HA_URL } from "./ha/connect";
+import "./fonts.css";
 import "./styles.css";
 
 const root = createRoot(document.getElementById("root")!);
