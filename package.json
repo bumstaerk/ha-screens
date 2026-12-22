@@ -1,7 +1,7 @@
 {
   "name": "ha-screens",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Custom screens for Home Assistant, built in React: a panel with your own layouts, cards and styling.",
   "license": "MIT",
   "type": "module",
