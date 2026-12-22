@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Screens</title>
+    <!-- Runtime settings (your HA's address): written by the container at
+         startup, or served by the dev server from .env.local. -->
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <!-- Standalone app: logs in to Home Assistant itself. Inside HA the
+         panel build (src/panel.tsx) is used and this file isn't. -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,275 @@
+/* Your own look: nothing here depends on HA's theme. In the panel these
+   styles live in a shadow root, so they can't leak into HA (or HA into them). */
+:host,
+:root {
+  --bg: #0f1115;
+  --surface: #1a1d23;
+  --surface-hover: #22262e;
+  --text: #e9eaec;
+  --muted: #8b9099;
+  --accent: #ffb547;
+  --accent-text: #221a0c;
+  --radius: 18px;
+  color-scheme: dark;
+}
+
+:host {
+  display: block;
+}
+
+body {
+  margin: 0;
+}
+
+.app,
+.status {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.status {
+  margin: 0;
+  padding: 32px;
+  color: var(--muted);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+main {
+  padding: 8px 24px 48px;
+  max-width: 1200px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 32px 0 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu {
+  font-size: 1.4rem;
+  padding: 0 4px;
+}
+
+.link {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.crumbs {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: background 150ms, color 150ms, transform 100ms;
+}
+
+a.tile:hover,
+.tile:has(.tile-main:hover) {
+  background: var(--surface-hover);
+}
+
+.tile.on,
+.tile.on:hover,
+.tile.on:has(.tile-main:hover) {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tile:active {
+  transform: scale(0.98);
+}
+
+.tile[data-unavailable] {
+  opacity: 0.4;
+}
+
+.tile-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 92px;
+  padding: 16px;
+  text-align: left;
+}
+
+.room {
+  min-height: 120px;
+}
+
+.tile-name {
+  font-weight: 600;
+  padding-right: 20px;
+}
+
+.tile-state {
+  margin-top: auto;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.tile-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tile-more {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  opacity: 0.55;
+}
+
+.tile-more:hover {
+  opacity: 1;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 20px 0 8px;
+}
+
+.hero-value {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.toggle {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.toggle.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.chart {
+  margin: 0;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 160px;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.chart-area {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+
+.chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 420px;
+}
+
+.changes li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface);
+}
+
+code {
+  font-size: 0.85em;
+}
