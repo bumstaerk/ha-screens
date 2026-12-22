@@ -7,7 +7,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { createApi } from "./app";
 import { openRepo } from "./db";
 
-const haUrl = process.env.HA_URL?.replace(/\/$/, "");
+const haUrl = process.env.HA_URL?.replace(/\/$/, "") || undefined;
 if (!haUrl) {
   console.error("HA_URL isn't set: your Home Assistant's address, e.g. https://homeassistant.example.com");
   process.exit(1);
@@ -16,7 +16,9 @@ const port = Number(process.env.PORT ?? 8080);
 const repo = openRepo(process.env.DATABASE_URL ?? "file:data/ha-screens.db");
 
 const app = new Hono();
-app.route("/api", createApi({ repo, haUrl, haInternalUrl: process.env.HA_INTERNAL_URL?.replace(/\/$/, "") }));
+// Compose passes unset variables as "", so empty means "not set".
+const haInternalUrl = process.env.HA_INTERNAL_URL?.replace(/\/$/, "") || undefined;
+app.route("/api", createApi({ repo, haUrl, haInternalUrl }));
 // Unknown API paths are JSON 404s, never the app's index.html.
 app.all("/api/*", (c) => c.json({ error: "Not found." }, 404));
 
