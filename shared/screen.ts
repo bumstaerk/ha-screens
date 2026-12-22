@@ -22,15 +22,32 @@ export const layoutSchema = z.object({
   cards: z.array(cardSchema).max(200).default([]),
 });
 
+/** How a whole screen looks. Each setting has a default, so old screens and partial input still parse. */
+export const settingsSchema = z.object({
+  theme: z.enum(["dark", "light"]).default("dark"),
+  accent: z.enum(["indigo", "green", "amber", "pink"]).default("indigo"),
+  /** Compact: shorter rows, smaller gaps. */
+  density: z.enum(["comfortable", "compact"]).default("comfortable"),
+});
+
 export const screenInputSchema = z.object({
   name: z.string().trim().min(1).max(80),
   layout: layoutSchema.default({ columns: 12, cards: [] }),
+  settings: settingsSchema.default({ theme: "dark", accent: "indigo", density: "comfortable" }),
 });
 
-export const screenPatchSchema = screenInputSchema.partial();
+/** Only what's sent changes. Built without the defaults above: zod fills a default in for a missing field, which would reset it. */
+export const screenPatchSchema = z
+  .object({
+    name: screenInputSchema.shape.name,
+    layout: layoutSchema,
+    settings: settingsSchema,
+  })
+  .partial();
 
 export type Card = z.infer<typeof cardSchema>;
 export type Layout = z.infer<typeof layoutSchema>;
+export type Settings = z.infer<typeof settingsSchema>;
 export type ScreenInput = z.input<typeof screenInputSchema>;
 export type ScreenPatch = z.input<typeof screenPatchSchema>;
 
@@ -40,6 +57,7 @@ export interface Screen {
   slug: string;
   name: string;
   layout: Layout;
+  settings: Settings;
   createdAt: string; // ISO
   updatedAt: string; // ISO
 }

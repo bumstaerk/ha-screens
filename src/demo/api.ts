@@ -1,6 +1,6 @@
 // The ha-screens API for demo mode: screens kept in this browser's localStorage.
 import type { Api } from "../ha/api";
-import { layoutSchema, type Screen } from "../../shared/screen";
+import { layoutSchema, settingsSchema, type Screen } from "../../shared/screen";
 
 const KEY = "ha-screens:demo-screens";
 const load = (): Screen[] => JSON.parse(localStorage.getItem(KEY) ?? "[]");
@@ -15,7 +15,8 @@ const slugFor = (name: string, taken: string[]) => {
 
 export const demoApi: Api = {
   async listScreens() {
-    return load().sort((a, b) => a.name.localeCompare(b.name));
+    // Screens saved before settings existed get the defaults.
+    return load().map((s) => ({ ...s, settings: settingsSchema.parse(s.settings ?? {}) })).sort((a, b) => a.name.localeCompare(b.name));
   },
   async getScreen(id) {
     const s = load().find((x) => x.id === id);
@@ -27,7 +28,7 @@ export const demoApi: Api = {
     const at = new Date().toISOString();
     const s: Screen = {
       id: crypto.randomUUID(), slug: slugFor(input.name, list.map((x) => x.slug)), name: input.name,
-      layout: layoutSchema.parse(input.layout ?? {}), createdAt: at, updatedAt: at,
+      layout: layoutSchema.parse(input.layout ?? {}), settings: settingsSchema.parse(input.settings ?? {}), createdAt: at, updatedAt: at,
     };
     store([...list, s]);
     return s;
@@ -41,6 +42,7 @@ export const demoApi: Api = {
       s.slug = slugFor(patch.name, list.filter((x) => x.id !== id).map((x) => x.slug));
     }
     if (patch.layout) s.layout = layoutSchema.parse(patch.layout);
+    if (patch.settings) s.settings = settingsSchema.parse(patch.settings);
     s.updatedAt = new Date().toISOString();
     store(list);
     return s;

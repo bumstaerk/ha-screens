@@ -1,5 +1,6 @@
 import { useId } from "react";
-import type { Card } from "../../shared/screen";
+import type { Card, Settings } from "../../shared/screen";
+import { accentChoices } from "../screen/theme";
 import { useHass } from "../ha/HassProvider";
 import { byName, domain, name } from "../ha/entities";
 import { fieldsFor, optionsFor } from "../cards/registry";
@@ -110,6 +111,50 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
           </select>
         </label>
       );
+    case "entities": {
+      const ids = Array.isArray(value) ? (value as string[]) : [];
+      const list = Object.values(entities)
+        .filter((e) => !field.domains || field.domains.includes(domain(e)))
+        .filter((e) => !ids.includes(e.entity_id) && !registry.hidden.has(e.entity_id))
+        .sort(byName);
+      return (
+        <div className="field">
+          <span>{field.label}</span>
+          {ids.length > 0 && (
+            <ul className="chips">
+              {ids.map((id) => (
+                <li key={id}>
+                  <span className="ellipsis">{entities[id] ? name(entities[id]) : id}</span>
+                  <button type="button" aria-label={`Remove ${id}`} onClick={() => onChange(ids.filter((x) => x !== id))}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <input
+            list={listId}
+            placeholder="Add: search by name or entity ID"
+            aria-label={`Add to ${field.label}`}
+            onChange={(e) => {
+              const id = e.target.value.trim();
+              if (entities[id]) {
+                onChange([...ids, id]);
+                e.target.value = "";
+              }
+            }}
+          />
+          <datalist id={listId}>
+            {list.map((e) => (
+              <option key={e.entity_id} value={e.entity_id}>
+                {name(e)}
+              </option>
+            ))}
+          </datalist>
+          {field.hint && <span className="muted small">{field.hint}</span>}
+        </div>
+      );
+    }
     case "entity": {
       // A search box over the entities (a <select> of hundreds is unusable).
       const list = Object.values(entities)
@@ -137,4 +182,50 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
       );
     }
   }
+}
+
+/** Settings for the whole screen, shown when no card is selected. */
+export function ScreenSettings({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
+  return (
+    <div className="inspector">
+      <div>
+        <div className="muted small">Nothing selected</div>
+        <div className="inspector-title">Screen</div>
+      </div>
+      <fieldset className="segmented">
+        <legend>Theme</legend>
+        {(["dark", "light"] as const).map((t) => (
+          <label key={t}>
+            <input type="radio" name="theme" checked={settings.theme === t} onChange={() => onChange({ ...settings, theme: t })} />
+            {t === "dark" ? "Dark" : "Light"}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="swatches">
+        <legend>Accent</legend>
+        {accentChoices.map((a) => (
+          <label key={a.value} title={a.label}>
+            <input
+              type="radio"
+              name="accent"
+              checked={settings.accent === a.value}
+              onChange={() => onChange({ ...settings, accent: a.value as Settings["accent"] })}
+            />
+            <span className="swatch" style={{ background: a.swatch }} />
+            <span className="visually-hidden">{a.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="segmented">
+        <legend>Density</legend>
+        {(["comfortable", "compact"] as const).map((d) => (
+          <label key={d}>
+            <input type="radio" name="density" checked={settings.density === d} onChange={() => onChange({ ...settings, density: d })} />
+            {d === "comfortable" ? "Comfortable" : "Compact"}
+          </label>
+        ))}
+      </fieldset>
+      <p className="muted small">Select a card to change its settings.</p>
+    </div>
+  );
 }

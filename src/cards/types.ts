@@ -10,7 +10,8 @@ export type Field =
   | { key: string; label: string; kind: "boolean" }
   | { key: string; label: string; kind: "select"; choices: { value: string; label: string }[] }
   | { key: string; label: string; kind: "area" }
-  | { key: string; label: string; kind: "entity"; domains?: string[] };
+  | { key: string; label: string; kind: "entity"; domains?: string[] }
+  | { key: string; label: string; kind: "entities"; domains?: string[]; hint?: string };
 
 export interface CardProps<O> {
   card: Card;

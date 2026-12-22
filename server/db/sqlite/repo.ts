@@ -7,7 +7,7 @@ import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { asc, eq } from "drizzle-orm";
 import { screens } from "./schema";
 import { slugify, uniqueSlug, type NewScreen, type ScreensRepo } from "../repo";
-import type { Screen } from "../../../shared/screen";
+import { settingsSchema, type Screen } from "../../../shared/screen";
 
 type Row = typeof screens.$inferSelect;
 
@@ -16,6 +16,8 @@ const toScreen = (r: Row): Screen => ({
   slug: r.slug,
   name: r.name,
   layout: r.layout,
+  // Fills in defaults, for rows saved before a setting existed.
+  settings: settingsSchema.parse(r.settings ?? {}),
   createdAt: r.createdAt.toISOString(),
   updatedAt: r.updatedAt.toISOString(),
 });
@@ -47,6 +49,7 @@ export function openSqlite(file: string, migrationsFolder: string): ScreensRepo 
           slug: uniqueSlug(slugify(input.name), slugs()),
           name: input.name,
           layout: input.layout,
+          settings: input.settings,
           createdAt: now,
           updatedAt: now,
         })
@@ -66,6 +69,7 @@ export function openSqlite(file: string, migrationsFolder: string): ScreensRepo 
           ...(patch.name !== undefined && { name: patch.name }),
           ...(renamed && { slug: uniqueSlug(slugify(patch.name!), taken) }),
           ...(patch.layout !== undefined && { layout: patch.layout }),
+          ...(patch.settings !== undefined && { settings: patch.settings }),
           updatedAt: new Date(),
         })
         .where(eq(screens.id, id))

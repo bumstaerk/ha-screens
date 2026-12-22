@@ -56,7 +56,7 @@ class HaScreensPanel extends HTMLElement {
 
     this.root = createRoot(container);
     this.root.render(
-      <PanelContext.Provider value={{ toggleMenu }}>
+      <PanelContext.Provider value={{ toggleMenu, host: this }}>
         <App conn={this.conn} basename={`/${this.panel?.url_path ?? "ha-screens"}`} />
       </PanelContext.Provider>,
     );

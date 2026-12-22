@@ -1,4 +1,4 @@
-import { createBrowserRouter, useRouteError } from "react-router";
+import { createBrowserRouter, Navigate, useRouteError } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { useMemo } from "react";
 import type { Connection } from "home-assistant-js-websocket";
@@ -11,11 +11,21 @@ import { Entity } from "./routes/Entity";
 import { Screens } from "./routes/Screens";
 import { ScreenView } from "./routes/ScreenView";
 import { ScreenEditor } from "./routes/ScreenEditor";
+import { Kiosk } from "./routes/Kiosk";
+import { getStartScreen } from "./screen/kiosk";
 import type { Api } from "./ha/api";
 
 function RouteError() {
   const error = useRouteError() as Error | undefined;
   return <p className="status">Something broke: {error?.message ?? String(error)}</p>;
+}
+
+// A device with a start screen (set in kiosk mode) opens it, once per page load.
+let started = false;
+function Start() {
+  const slug = started ? null : getStartScreen();
+  started = true;
+  return slug ? <Navigate to={`/kiosk/${slug}`} replace /> : <Overview />;
 }
 
 const routes = [
@@ -24,7 +34,7 @@ const routes = [
     element: <Layout />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Overview /> },
+      { index: true, element: <Start /> },
       { path: "rooms/:areaId", element: <Room /> },
       { path: "entities/:entityId", element: <Entity /> },
       { path: "screens", element: <Screens /> },
@@ -33,6 +43,8 @@ const routes = [
       { path: "*", element: <NotFound /> },
     ],
   },
+  // Outside the layout: no top bar.
+  { path: "/kiosk/:slug", element: <Kiosk />, errorElement: <RouteError /> },
 ];
 
 interface Props {

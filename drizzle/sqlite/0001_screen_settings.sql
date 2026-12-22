@@ -1,0 +1,1 @@
+ALTER TABLE `screens` ADD `settings` text DEFAULT '{}' NOT NULL;

@@ -1,10 +1,11 @@
 // The storage boundary. Routes only see this interface, so adding Postgres
 // (or another database) means a new implementation, not new routes.
-import type { Layout, Screen } from "../../shared/screen";
+import type { Layout, Screen, Settings } from "../../shared/screen";
 
 export interface NewScreen {
   name: string;
   layout: Layout;
+  settings: Settings;
 }
 
 export interface ScreensRepo {

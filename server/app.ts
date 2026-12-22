@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { haAuth } from "./auth";
 import type { ScreensRepo } from "./db/repo";
-import { layoutSchema, screenInputSchema, screenPatchSchema } from "../shared/screen";
+import { screenInputSchema, screenPatchSchema } from "../shared/screen";
 
 export interface AppOptions {
   repo: ScreensRepo;
@@ -39,11 +39,7 @@ export function createApi({ repo, haUrl, haInternalUrl }: AppOptions) {
   api.patch("/screens/:id", async (c) => {
     const parsed = screenPatchSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "Invalid change.", issues: parsed.error.issues }, 400);
-    const patch = {
-      ...(parsed.data.name !== undefined && { name: parsed.data.name }),
-      ...(parsed.data.layout !== undefined && { layout: layoutSchema.parse(parsed.data.layout) }),
-    };
-    const screen = await repo.update(c.req.param("id"), patch);
+    const screen = await repo.update(c.req.param("id"), parsed.data);
     return screen ? c.json(screen) : c.json({ error: "No such screen." }, 404);
   });
 

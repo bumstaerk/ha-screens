@@ -13,9 +13,22 @@ Custom screens for [Home Assistant](https://www.home-assistant.io/), built in Re
 | `/entities/:entityId` | One entity: state, on/off, and its last 24 hours |
 | `/screens` | Saved screens: create, list, delete. Each saved screen also gets a tab in the top bar |
 | `/screens/:slug` | A screen: its cards on a 12-column grid (stacked on phones) |
-| `/screens/:slug/edit` | The builder: add cards from the list, drag and resize them on the grid, set each one up on the right, then save |
+| `/screens/:slug/edit` | The builder: add cards from the list, drag and resize them on the grid, set each one up on the right, then save. With no card selected, the right side has the screen's settings |
+| `/kiosk/:slug` | Kiosk mode, for wall tablets: just the screen, full screen, the display kept on |
 
-Cards so far: **Clock**, **Heading**, **Room** (temperature and lights; a tap switches the room's lights), **Entity** (toggles lights and switches, shows sensor values), **Scene** (runs a scene or script) and **History** (a sensor over time). Rooms, entities and scenes can be drawn **Outline**, **Tinted** or **Solid**.
+**Cards:**
+
+| Group | Cards |
+|---|---|
+| At a glance | **Clock**, **Weather** (now, and the forecast when 3 rows tall), **Alerts** (doors and windows left open, leaks, smoke, problems; or the sensors you pick), **Heading** |
+| Control | **Room** (temperature, humidity, lights; a tap switches the room's lights), **Light** (switch and dim), **Entity** (toggles, or shows a value), **Scene** (runs a scene or script), **Thermostat** (temperature and target, − / +) |
+| Data | **History** (a sensor over time), **Energy** (today, hour by hour, from HA's statistics), **Media** (what's playing, play/pause) |
+
+Most cards can be drawn **Outline**, **Tinted** or **Solid**.
+
+**Screen settings:** theme (**Dark** or **Light**), accent colour (indigo, green, amber, pink) and density (**Comfortable** or **Compact**).
+
+**Kiosk mode:** **Kiosk mode** on a screen opens it full screen, without the top bar. The display is kept on (Screen Wake Lock: needs HTTPS, so not on a plain `http://` address), and the cursor hides when idle. Touch the screen or move the mouse for the controls: **Open at start on this device** makes that browser go straight to the screen whenever ha-screens opens, which is what a wall tablet wants. In the HA panel, full screen hides HA's sidebar too.
 
 An entity belongs to a room if it, or its device, is assigned to that area in HA. Entities HA keeps off dashboards (config, diagnostic, hidden, disabled) are left out.
 
@@ -54,6 +67,7 @@ The first time, you're sent to HA's login page and back. Tokens stay in the brow
 |---|---|
 | `src/App.tsx` | Routes (react-router) |
 | `src/routes/` | One component per page, plus the layout |
+| `src/screen/` | Screen themes and density (`theme.ts`), kiosk helpers (`kiosk.ts`) |
 | `src/cards/` | Card types for screens. Each has a name, default size, settings (`fields`) and a component; `registry.ts` lists them. Add a card there |
 | `src/routes/ScreenEditor.tsx` | The builder ([react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)) |
 | `src/components/` | `ScreenGrid` (draws a saved screen), `Inspector` (card settings), `EntityTile`, `HistoryChart` |
