@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   callService,
   getUser,
@@ -8,6 +8,7 @@ import {
   type HassUser,
 } from "home-assistant-js-websocket";
 import { loadRegistry, type Registry } from "./registry";
+import { createApi, type Api } from "./api";
 
 export interface Hass {
   conn: Connection;
@@ -16,6 +17,8 @@ export interface Hass {
   registry: Registry;
   user: HassUser;
   callService: (domain: string, service: string, data?: object, entityId?: string) => Promise<unknown>;
+  /** The ha-screens API (saved screens), logged in with the same HA token. */
+  api: Api;
 }
 
 const HassContext = createContext<Hass | null>(null);
@@ -32,6 +35,7 @@ export function HassProvider({ conn, children }: { conn: Connection; children: R
   const [registry, setRegistry] = useState<Registry | null>(null);
   const [user, setUser] = useState<HassUser | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const api = useMemo(() => createApi(conn), [conn]);
 
   useEffect(() => subscribeEntities(conn, setEntities), [conn]);
 
@@ -58,6 +62,7 @@ export function HassProvider({ conn, children }: { conn: Connection; children: R
     entities,
     registry,
     user,
+    api,
     callService: (domain, service, data, entityId) =>
       callService(conn, domain, service, data, entityId ? { entity_id: entityId } : undefined),
   };

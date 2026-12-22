@@ -7,6 +7,7 @@ import { Layout } from "./routes/Layout";
 import { Overview } from "./routes/Overview";
 import { Room, NotFound } from "./routes/Room";
 import { Entity } from "./routes/Entity";
+import { Screens } from "./routes/Screens";
 
 function RouteError() {
   const error = useRouteError() as Error | undefined;
@@ -22,6 +23,7 @@ const routes = [
       { index: true, element: <Overview /> },
       { path: "rooms/:areaId", element: <Room /> },
       { path: "entities/:entityId", element: <Entity /> },
+      { path: "screens", element: <Screens /> },
       { path: "*", element: <NotFound /> },
     ],
   },

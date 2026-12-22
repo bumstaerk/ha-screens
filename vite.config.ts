@@ -1,10 +1,12 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Two builds into one dist/ (see package.json "build"):
-//   vite build               -> the standalone app: index.html + assets/
-//   vite build --mode panel  -> ha-screens-app.js, one self-contained module
-//                               HA loads as a custom panel (React bundled in)
+// Three builds (see package.json "build"):
+//   vite build               -> dist/: the standalone app, index.html + assets/
+//   vite build --mode panel  -> dist/ha-screens-app.js, one self-contained
+//                               module HA loads as a custom panel
+//   vite build --mode server -> dist-server/index.js, the Node server (API and
+//                               static files); dependencies stay in node_modules
 // public/ is copied by the first: ha-screens.js (the stable panel entry).
 
 /**
@@ -28,9 +30,25 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const panel = mode === "panel";
 
+  if (mode === "server") {
+    return {
+      build: {
+        ssr: "server/index.ts",
+        outDir: "dist-server",
+        target: "node22",
+        copyPublicDir: false,
+      },
+    };
+  }
+
   return {
     plugins: [react(), devConfig(env.HA_URL)],
-    server: { port: 5173, strictPort: true },
+    server: {
+      port: 5173,
+      strictPort: true,
+      // pnpm dev runs the API on :8787 (package.json "dev:api").
+      proxy: { "/api": "http://localhost:8787" },
+    },
     define: panel
       ? // Library builds don't replace this by themselves, and React needs it.
         { "process.env.NODE_ENV": JSON.stringify("production") }

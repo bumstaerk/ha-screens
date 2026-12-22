@@ -5,3 +5,5 @@ dist
 .env*
 !.env.example
 *.md
+data
+dist-server

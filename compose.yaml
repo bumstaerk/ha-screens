@@ -1,9 +1,11 @@
 # Runs ha-screens behind Traefik. Arcane (or `docker compose up -d`) uses this
 # file as-is; set the variables in Arcane or a .env file next to it.
 #
-#   HA_URL  your Home Assistant, as the browser reaches it
-#   HOST    the address ha-screens is served at (a Traefik router rule)
+#   HA_URL            your Home Assistant, as the browser reaches it
+#   HOST              the address ha-screens is served at (a Traefik router rule)
+#   HA_INTERNAL_URL   optional: HA as this container reaches it, if different
 #
+# Screens are saved in SQLite on the ha_screens_data volume.
 # The image tag is bumped by the release workflow (.github/workflows/release.yml).
 services:
   ha-screens:
@@ -12,13 +14,20 @@ services:
     restart: unless-stopped
     environment:
       HA_URL: ${HA_URL:?set HA_URL}
+      HA_INTERNAL_URL: ${HA_INTERNAL_URL:-}
+    volumes:
+      - ha_screens_data:/data
     labels:
       traefik.enable: "true"
       traefik.http.routers.ha-screens.rule: Host(`${HOST:?set HOST}`)
       traefik.http.routers.ha-screens.entrypoints: websecure
-      traefik.http.services.ha-screens.loadbalancer.server.port: "80"
+      traefik.http.services.ha-screens.loadbalancer.server.port: "8080"
     networks:
       - proxy
+
+volumes:
+  ha_screens_data:
+    name: ha_screens_data
 
 networks:
   proxy:
